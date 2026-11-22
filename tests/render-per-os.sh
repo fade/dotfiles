@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Check that the source renders on the OS it runs on, and that each OS gets the
+# files meant for it. Run from anywhere: it reads the source tree it lives in,
+# writes nothing outside a temporary directory, and never applies anything.
+#
+# On Linux it expects the Linux-only files to be managed. On a Mac it expects
+# them to be ignored, the scripts for systemd, the ssh agent, fontconfig and StumpWM to render empty, and
+# the sync profile for ghost to be left out.
+#
+# Usage: tests/render-per-os.sh [CHEZMOI]
+set -euo pipefail
+
+src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cz="${1:-${CHEZMOI_BIN:-$(command -v chezmoi || true)}}"
+[ -n "$cz" ] || { echo "render-per-os: chezmoi is not installed" >&2; exit 2; }
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/render-per-os.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+failures=0
+pass() { echo "PASS: $1"; }
+fail() { echo "FAIL: $1"; [ -z "${2:-}" ] || echo "      $2"; failures=$((failures + 1)); }
+
+czx() {
+    "$cz" --source "$src" --config "$tmp/chezmoi.toml" \
+          --persistent-state "$tmp/state.boltdb" --cache "$tmp/cache" "$@"
+}
+
+os="$(czx execute-template '{{ .chezmoi.os }}' </dev/null)"
+if managed="$(czx managed --path-style=relative </dev/null 2>&1)"; then
+    pass "the ignore file renders on $os"
+else
+    fail "the ignore file renders on $os" "$managed"
+    managed=""
+fi
+
+if czx execute-template < "$src/dot_zshrc.tmpl" >/dev/null 2>"$tmp/err"; then
+    pass "the zsh configuration renders on $os"
+else
+    fail "the zsh configuration renders on $os" "$(cat "$tmp/err")"
+fi
+
+# is_managed PATH: PATH or anything below it is in the managed list.
+is_managed() { grep -qxE -- "$1(/.*)?" <<< "$managed"; }
+
+linux_only=(.config/systemd .config/xkb .config/foot .config/rhizome
+            .config/fontconfig .config/borg .local/bin/dsmr-backup)
+for p in "${linux_only[@]}"; do
+    case "$os" in
+        darwin)
+            if is_managed "$p"; then fail "$p is ignored on $os"; else pass "$p is ignored on $os"; fi ;;
+        linux)
+            if is_managed "$p"; then pass "$p is managed on $os"; else fail "$p is managed on $os"; fi ;;
+    esac
+done
+# The StumpWM tree is dot_stumpwm.d, so its target is .stumpwm.d.
+case "$os" in
+    darwin) if is_managed .stumpwm.d; then fail ".stumpwm.d is ignored on $os"; else pass ".stumpwm.d is ignored on $os"; fi ;;
+    linux)  if is_managed .stumpwm.d; then pass ".stumpwm.d is managed on $os"; else fail ".stumpwm.d is managed on $os"; fi ;;
+esac
+
+if [ "$os" = darwin ]; then
+    if is_managed .unison; then fail ".unison is ignored on darwin"; else pass ".unison is ignored on darwin"; fi
+    for f in run_onchange_after_50-enable-backup-timer.sh.tmpl \
+             run_onchange_after_55-enable-ssh-agent.sh.tmpl \
+             run_onchange_after_refresh-fontconfig-cache.sh.tmpl \
+             run_once_before_40-clone-stumpwm-config.sh.tmpl; do
+        out="$(czx execute-template < "$src/$f")"
+        if [ -z "${out//[[:space:]]/}" ]; then pass "$f renders empty on darwin"; else fail "$f renders empty on darwin"; fi
+    done
+    zshrc="$(czx execute-template < "$src/dot_zshrc.tmpl")"
+    if grep -q 'shellenv' <<< "$zshrc"; then
+        pass "the zsh configuration loads the Homebrew environment on darwin"
+    else
+        fail "the zsh configuration loads the Homebrew environment on darwin"
+    fi
+    if grep -qE 'sapps|journalctl|grub-mkconfig' <<< "$zshrc"; then
+        fail "the zsh configuration leaves out Linux-only aliases on darwin"
+    else
+        pass "the zsh configuration leaves out Linux-only aliases on darwin"
+    fi
+fi
+
+if [ "$failures" -ne 0 ]; then
+    echo "$failures case(s) failed" >&2
+    exit 1
+fi
+echo "all cases passed"
