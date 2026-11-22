@@ -1,3 +1,5 @@
+{{/* Renders empty on a Mac, which reads no fontconfig rules, so chezmoi skips it. */ -}}
+{{- if ne .chezmoi.os "darwin" -}}
 #!/bin/sh
 # Rebuild the user font cache when the emoji fontconfig rule changes. The
 # scan-time charset edit in 05-prefer-color-emoji.conf only takes effect once
@@ -6,3 +8,4 @@
 # rule hash: {{ include "dot_config/fontconfig/conf.d/05-prefer-color-emoji.conf" | sha256sum }}
 command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1
 exit 0
+{{ end -}}

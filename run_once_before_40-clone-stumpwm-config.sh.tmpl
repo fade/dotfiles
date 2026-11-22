@@ -1,3 +1,5 @@
+{{/* Renders empty on a Mac, which runs no StumpWM, so chezmoi skips it. */ -}}
+{{- if ne .chezmoi.os "darwin" -}}
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -29,3 +31,4 @@ fi
 # A public repository, so this needs no credential and works on a host that
 # has none. Never prompt: a host being provisioned has nobody at the keyboard.
 GIT_TERMINAL_PROMPT=0 git clone "$repo" "$target"
+{{ end -}}

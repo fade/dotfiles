@@ -1,16 +1,32 @@
-{{- $archFamily := or (eq .chezmoi.osRelease.id "arch") (eq .chezmoi.osRelease.id "cachyos") (eq .chezmoi.osRelease.id "manjaro") (eq .chezmoi.osRelease.id "endeavouros") (eq .chezmoi.osRelease.id "arcolinux") -}}
+{{/* osRelease is absent off Linux, so it is read with a default. */ -}}
+{{- $osid := dig "osRelease" "id" "" .chezmoi -}}
+{{- $archFamily := or (eq $osid "arch") (eq $osid "cachyos") (eq $osid "manjaro") (eq $osid "endeavouros") (eq $osid "arcolinux") -}}
 {{ if not $archFamily }}
 .config/pacmanfile
 .config/pacmanfile/**
 {{ end }}
 
-{{/* ghost is the machine the sync profile points at; on ghost it would sync with itself. */}}
+{{/* ghost is the machine the sync profile points at; on ghost it would sync with itself. A Mac keeps its own source tree, which a first sync would merge with ghost's. */}}
 {{ if eq .chezmoi.hostname "ghost" }}
 .unison/ghost.prf
+{{ end }}
+{{ if eq .chezmoi.os "darwin" }}
+.unison
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
 .config/systemd
+{{ end }}
+
+{{/* Trees for the X and Wayland sessions, fontconfig, and the borg backup, none of which a Mac runs. */}}
+{{ if eq .chezmoi.os "darwin" }}
+.config/xkb
+.config/foot
+.config/rhizome
+.config/fontconfig
+.config/borg
+.stumpwm.d
+.local/bin/dsmr-backup
 {{ end }}
 
 {{/* Tests for the scripts here; run from the source directory, never installed. */}}

@@ -1,3 +1,5 @@
+{{/* Renders empty on a Mac, which has no systemd user manager, so chezmoi skips it. */ -}}
+{{- if ne .chezmoi.os "darwin" -}}
 #!/bin/sh
 # Start the daily backup on any machine with a systemd user session. The
 # service skips itself where there is no borg passphrase, so enabling it
@@ -7,3 +9,4 @@ command -v systemctl >/dev/null 2>&1 || exit 0
 systemctl --user daemon-reload >/dev/null 2>&1 || exit 0
 systemctl --user enable --now dsmr-backup.timer >/dev/null 2>&1 || true
 exit 0
+{{ end -}}

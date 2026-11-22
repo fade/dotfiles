@@ -1,6 +1,19 @@
-{{- $archFamily := or (eq .chezmoi.osRelease.id "arch") (eq .chezmoi.osRelease.id "cachyos") (eq .chezmoi.osRelease.id "manjaro") (eq .chezmoi.osRelease.id "endeavouros") (eq .chezmoi.osRelease.id "arcolinux") -}}
+{{- $osid := dig "osRelease" "id" "" .chezmoi -}}
+{{- $archFamily := or (eq $osid "arch") (eq $osid "cachyos") (eq $osid "manjaro") (eq $osid "endeavouros") (eq $osid "arcolinux") -}}
 #!/usr/bin/env zsh # -*- mode: Shell; -*-
 
+{{ if eq .chezmoi.os "darwin" -}}
+# Homebrew's prefix is /opt/homebrew on Apple silicon and /usr/local on Intel.
+# Put whichever exists on PATH before anything below looks for a command.
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$_brew" ]; then
+        eval "$("$_brew" shellenv)"
+        break
+    fi
+done
+unset _brew
+
+{{ end -}}
 clear
 if (( $+commands[fastfetch] )); then
     fastfetch
@@ -85,9 +98,11 @@ fi
 alias unlock="sudo rm /var/lib/pacman/db.lck"
 {{- end }}
 
+{{ if eq .chezmoi.os "linux" -}}
 #available free memory
 alias free="free -mt"
 
+{{ end -}}
 #continue download
 alias wget="wget -c"
 
@@ -120,9 +135,11 @@ alias fpup='flatpak update'
 #Snap Update
 alias sup='sudo snap refresh'
 
+{{ if eq .chezmoi.os "linux" -}}
 #grub update
 alias grubup='sudo grub-mkconfig -o /boot/grub/grub.cfg'
 
+{{ end -}}
 {{ if $archFamily -}}
 #get fastest mirrors in your neighborhood
 alias ram='sudo rate-mirrors --allow-root arch | sudo tee /etc/pacman.d/mirrorlist'
@@ -132,13 +149,17 @@ alias reft='sudo systemctl enable reflector.service reflector.timer && sudo syst
 #quickly kill stuff
 alias kc='killall conky'
 
+{{ if eq .chezmoi.os "linux" -}}
 #mounting the folder Public for exchange between host and guest on virtualbox
 alias vbm="sudo mount -t vboxsf -o rw,uid=1000,gid=1000 Public /home/$USER/Public"
 
+{{ end -}}
 #Bash aliases
 alias mkfile='touch'
 alias thor='sudo thunar'
+{{ if eq .chezmoi.os "linux" -}}
 alias jctl='journalctl -p 3 -xb'
+{{ end -}}
 alias ssaver='xscreensaver-demo'
 alias reload='cd ~ && source ~/.zshrc'
 alias pingme='ping -c64 github.com'
@@ -177,7 +198,9 @@ alias desk='cd ~/Desktop'
 alias pics='cd ~/Pictures'
 alias dldz='cd ~/Downloads'
 alias docs='cd ~/Documents'
+{{ if eq .chezmoi.os "linux" -}}
 alias sapps='cd /usr/share/applications'
+{{ end -}}
 alias lapps='cd ~/.local/share/applications'
 
 {{ if $archFamily -}}

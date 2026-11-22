@@ -1,3 +1,5 @@
+{{/* Renders empty on a Mac, whose launchd provides the ssh agent, so chezmoi skips it. */ -}}
+{{- if ne .chezmoi.os "darwin" -}}
 #!/bin/sh
 # Switch a running session over to the ssh agent unit. The unit is enabled,
 # and a distribution's ssh-agent.socket masked, by the links chezmoi installs
@@ -19,3 +21,4 @@ systemctl --user daemon-reload >/dev/null 2>&1 || exit 0
 systemctl --user stop ssh-agent.socket >/dev/null 2>&1 || true
 systemctl --user restart ssh-agent.service >/dev/null 2>&1 || true
 exit 0
+{{ end -}}
