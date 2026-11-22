@@ -1,0 +1,16 @@
+{{/* Renders empty off a Mac, so chezmoi skips it. */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# Load the daily backup agent, and again whenever its definition changes. A
+# login session has a gui/ domain; a Mac reached only over ssh has user/.
+# plist hash: {{ include "private_Library/LaunchAgents/com.deepsky.dsmr-backup.plist.tmpl" | sha256sum }}
+label=com.deepsky.dsmr-backup
+plist="$HOME/Library/LaunchAgents/$label.plist"
+[ -f "$plist" ] || exit 0
+uid=$(id -u)
+domain="gui/$uid"
+launchctl print "$domain" >/dev/null 2>&1 || domain="user/$uid"
+launchctl bootout "$domain/$label" >/dev/null 2>&1 || true
+launchctl bootstrap "$domain" "$plist" >/dev/null 2>&1 || true
+exit 0
+{{ end -}}
