@@ -6,29 +6,29 @@
 .config/pacmanfile/**
 {{ end }}
 
-{{/* ghost is the machine the sync profile points at; on ghost it would sync with itself. A Mac keeps its own source tree, which a first sync would merge with ghost's. */}}
+{{/* ghost is the machine the sync profile points at; on ghost it would sync with itself. */}}
 {{ if eq .chezmoi.hostname "ghost" }}
 .unison/ghost.prf
-{{ end }}
-{{ if eq .chezmoi.os "darwin" }}
-.unison
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
 .config/systemd
 {{ end }}
 
-{{/* Trees for the X and Wayland sessions, fontconfig, and the borg backup, none of which a Mac runs. */}}
+{{/* Trees for the X and Wayland sessions and fontconfig, none of which a Mac runs. */}}
 {{ if eq .chezmoi.os "darwin" }}
 .config/xkb
 .config/foot
 .config/rhizome
 .config/fontconfig
-.config/borg
 .stumpwm.d
-.local/bin/dsmr-backup
 {{ end }}
 
 {{/* Tests for the scripts here; run from the source directory, never installed. */}}
 tests
 tests/**
+
+{{/* Library holds what only a Mac reads: launchd agents and iTerm2 profiles. */}}
+{{ if ne .chezmoi.os "darwin" }}
+Library
+{{ end }}

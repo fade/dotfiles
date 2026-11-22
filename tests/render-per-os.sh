@@ -43,7 +43,7 @@ fi
 is_managed() { grep -qxE -- "$1(/.*)?" <<< "$managed"; }
 
 linux_only=(.config/systemd .config/xkb .config/foot .config/rhizome
-            .config/fontconfig .config/borg .local/bin/dsmr-backup)
+            .config/fontconfig)
 for p in "${linux_only[@]}"; do
     case "$os" in
         darwin)
@@ -58,8 +58,31 @@ case "$os" in
     linux)  if is_managed .stumpwm.d; then pass ".stumpwm.d is managed on $os"; else fail ".stumpwm.d is managed on $os"; fi ;;
 esac
 
+if [ "$os" = linux ]; then
+    if is_managed Library; then fail "Library is ignored on linux"; else pass "Library is ignored on linux"; fi
+    prf="$(czx execute-template < "$src/dot_unison/ghost.prf.tmpl")"
+    if grep -q 'ignorecase' <<< "$prf"; then fail "the sync profile leaves case handling alone on linux"; else pass "the sync profile leaves case handling alone on linux"; fi
+fi
+
 if [ "$os" = darwin ]; then
-    if is_managed .unison; then fail ".unison is ignored on darwin"; else pass ".unison is ignored on darwin"; fi
+    if is_managed .unison/ghost.prf; then pass ".unison/ghost.prf is managed on darwin"; else fail ".unison/ghost.prf is managed on darwin"; fi
+    for p in .config/borg/include .config/borg/exclude .local/bin/dsmr-backup \
+             Library/LaunchAgents/com.deepsky.dsmr-backup.plist \
+             "Library/Application Support/iTerm2/DynamicProfiles/kitty.json"; do
+        if is_managed "$p"; then pass "$p is managed on darwin"; else fail "$p is managed on darwin"; fi
+    done
+    prf="$(czx execute-template < "$src/dot_unison/ghost.prf.tmpl")"
+    home="$(czx execute-template '{{ .chezmoi.homeDir }}' </dev/null)"
+    if grep -qx "root = $home" <<< "$prf" && grep -qx 'root = ssh://fade@ghost//home/fade' <<< "$prf" \
+       && grep -qx 'ignorecase = true' <<< "$prf" && ! grep -q mozilla <<< "$prf"; then
+        pass "the sync profile has this Mac's root, ghost's root, and case-insensitive matching"
+    else
+        fail "the sync profile has this Mac's root, ghost's root, and case-insensitive matching"
+    fi
+    for f in run_onchange_after_60-load-backup-agent.sh.tmpl run_onchange_after_65-default-iterm-profile.sh.tmpl; do
+        out="$(czx execute-template < "$src/$f")"
+        if [ -n "${out//[[:space:]]/}" ]; then pass "$f runs on darwin"; else fail "$f runs on darwin"; fi
+    done
     for f in run_onchange_after_50-enable-backup-timer.sh.tmpl \
              run_onchange_after_55-enable-ssh-agent.sh.tmpl \
              run_onchange_after_refresh-fontconfig-cache.sh.tmpl \

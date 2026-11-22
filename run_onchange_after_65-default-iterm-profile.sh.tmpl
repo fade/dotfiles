@@ -1,0 +1,11 @@
+{{/* Renders empty off a Mac, so chezmoi skips it. */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# Make the kitty profile iTerm2's default. iTerm2 loads the profile from
+# DynamicProfiles by itself; only the choice of default lives in its
+# preferences. New windows and tabs use it; open ones keep their profile.
+# profile hash: {{ include "private_Library/private_Application Support/iTerm2/DynamicProfiles/kitty.json" | sha256sum }}
+guid=5B2F7C1E-6D3A-4C52-9E0B-7A14D8C3F6A9
+defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$guid"
+exit 0
+{{ end -}}

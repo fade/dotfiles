@@ -21,6 +21,9 @@ sh:**/*.safetensors
 sh:**/*.pth
 sh:**/*.dump
 sh:**/*.sql
+{{- if eq .chezmoi.os "darwin" }}
+sh:**/.DS_Store
+{{- end }}
 {{ .chezmoi.homeDir }}/SourceCode/lisp/eve-quant/.git
 {{ .chezmoi.homeDir }}/SourceCode/emacs/.git
 {{ .chezmoi.homeDir }}/SourceCode/chrome/.git

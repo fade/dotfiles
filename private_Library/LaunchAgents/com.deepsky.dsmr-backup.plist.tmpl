@@ -1,0 +1,42 @@
+{{- /* The macOS counterpart of dot_config/systemd/user/dsmr-backup.{service,timer}.
+   launchd runs a StartCalendarInterval job at the next wake when the Mac was
+   asleep at the time, which is what Persistent=true does for the systemd timer.
+   dsmr-backup needs bash 4, which the system bash (3.2) is not, so it is run by
+   the Homebrew one. */ -}}
+{{- $bash := "/usr/local/bin/bash" -}}
+{{- if stat "/opt/homebrew/bin/bash" -}}{{- $bash = "/opt/homebrew/bin/bash" -}}{{- end -}}
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.deepsky.dsmr-backup</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>{{ $bash }}</string>
+        <string>{{ .chezmoi.homeDir }}/.local/bin/dsmr-backup</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>17</integer>
+    </dict>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>Nice</key>
+    <integer>10</integer>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>StandardOutPath</key>
+    <string>{{ .chezmoi.homeDir }}/Library/Logs/dsmr-backup.log</string>
+    <key>StandardErrorPath</key>
+    <string>{{ .chezmoi.homeDir }}/Library/Logs/dsmr-backup.log</string>
+</dict>
+</plist>
