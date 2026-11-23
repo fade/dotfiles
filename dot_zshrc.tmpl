@@ -13,6 +13,14 @@ for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 unset _brew
 
+# MacPorts installs under /opt/local. Prepend it after the Homebrew
+# environment so its tools win over Homebrew's on PATH.
+if [ -x /opt/local/bin/port ]; then
+    export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+    # The trailing colon keeps the system man pages when MANPATH was empty.
+    export MANPATH="/opt/local/share/man:${MANPATH:-}"
+fi
+
 {{ end -}}
 clear
 if (( $+commands[fastfetch] )); then

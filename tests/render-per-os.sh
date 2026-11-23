@@ -96,6 +96,13 @@ if [ "$os" = darwin ]; then
     else
         fail "the zsh configuration loads the Homebrew environment on darwin"
     fi
+    if grep -qF 'MANPATH="/opt/local/share/man:${MANPATH:-}"' <<< "$zshrc" &&
+       grep -q '/opt/local/bin/port' <<< "$zshrc" && grep -q 'PATH="/opt/local/bin:/opt/local/sbin:' <<< "$zshrc" \
+       && [ "$(grep -n 'shellenv' <<< "$zshrc" | head -1 | cut -d: -f1)" -lt "$(grep -n '/opt/local/bin/port' <<< "$zshrc" | head -1 | cut -d: -f1)" ]; then
+        pass "the zsh configuration puts MacPorts ahead of Homebrew on darwin"
+    else
+        fail "the zsh configuration puts MacPorts ahead of Homebrew on darwin"
+    fi
     if grep -qE 'sapps|journalctl|grub-mkconfig' <<< "$zshrc"; then
         fail "the zsh configuration leaves out Linux-only aliases on darwin"
     else
