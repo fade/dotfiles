@@ -2,9 +2,10 @@
    launchd runs a StartCalendarInterval job at the next wake when the Mac was
    asleep at the time, which is what Persistent=true does for the systemd timer.
    dsmr-backup needs bash 4, which the system bash (3.2) is not, so it is run by
-   the Homebrew one. */ -}}
+   the MacPorts or Homebrew one. */ -}}
 {{- $bash := "/usr/local/bin/bash" -}}
 {{- if stat "/opt/homebrew/bin/bash" -}}{{- $bash = "/opt/homebrew/bin/bash" -}}{{- end -}}
+{{- if stat "/opt/local/bin/bash" -}}{{- $bash = "/opt/local/bin/bash" -}}{{- end -}}
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -26,7 +27,7 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <string>/opt/local/bin:/opt/local/sbin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
     </dict>
     <key>Nice</key>
     <integer>10</integer>
