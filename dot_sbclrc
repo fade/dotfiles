@@ -1,17 +1,26 @@
-;; -*-lisp-*-
-
+;; -*- mode: lisp; -*-
 ;; quicklisp setup
 
-(load "~/quicklisp/setup.lisp")
-(use-package :ql)
-(quickload '(bordeaux-threads slynk))
-
-(let ((dist (ql-dist:find-dist "quicklisp"))
-      (shir (ql-dist:find-dist "shirakumo"))
-      (ultr (ql-dist:find-dist "ultralisp")))
-  (when dist (setf (ql-dist:preference dist) 100))
-  (when shir (setf (ql-dist:preference shir) 95))
-  (when ultr (setf (ql-dist:preference ultr) 90)))
+(when (probe-file "~/quicklisp/setup.lisp")
+  (load "~/quicklisp/setup.lisp")
+  (use-package :ql)
+  (when (probe-file "~/SourceCode/lisp/nrc-utilities/ql-shim.lisp")
+    (load "~/SourceCode/lisp/nrc-utilities/ql-shim.lisp"))
+  (let ((ql-pkg (find-package "QL")))
+    (when ql-pkg
+      (eval `(funcall (find-symbol "QUICKLOAD" ,ql-pkg) '(bordeaux-threads slynk)))
+      ;; Evaluate QL-DIST logic to hide symbols from the reader at startup
+      (eval `(let ((dist-pkg (find-package "QL-DIST")))
+               (when dist-pkg
+                 (let ((find-dist (find-symbol "FIND-DIST" dist-pkg))
+                       (preference (find-symbol "PREFERENCE" dist-pkg)))
+                   (when (and find-dist preference)
+                     (let ((dist (funcall find-dist "quicklisp"))
+                           (shir (funcall find-dist "shirakumo"))
+                           (ultr (funcall find-dist "ultralisp")))
+                       (when dist (eval (list 'setf (list preference dist) 100)))
+                       (when shir (eval (list 'setf (list preference shir) 95)))
+                       (when ultr (eval (list 'setf (list preference ultr) 90))))))))))))
 
 ;; /quicklisp
 
@@ -29,7 +38,7 @@
 ;;===============================================================================
 
 ;; (sb-ext:restrict-compiler-policy 'speed 3)
-(sb-ext:restrict-compiler-policy 'debug )
+(sb-ext:restrict-compiler-policy 'debug)
 ;; (sb-ext:restrict-compiler-policy 'safety 2)
 (sb-ext:restrict-compiler-policy 'safety)
 
@@ -129,7 +138,9 @@
 ;;   (command-string "/usr/bin/w"))
 
 (defun rr ()
-  (quickload :cicada-dispatcher)
+  (let ((ql (find-symbol "QUICKLOAD" "QL")))
+    (when ql
+      (funcall ql :cicada-dispatcher)))
   (in-package :cdpx))
 
 ;; (defun ii ()
@@ -158,7 +169,7 @@
                     "slynk"
                     "uiop"
                     "asdf"))
-    (ql:quickload system))
+    (funcall (intern "QUICKLOAD" "QL") system))
   #+sbcl
   (sb-ext:save-lisp-and-die "sbcl.core" :compression 22))
 
@@ -195,6 +206,7 @@ is the semiperimeter of the triangle, the area A is,
 ;; (setf (sb-ext:generation-bytes-consed-between-gcs 0) (* 2 10737418))
 
 ;; for common lisp options nuker.
+(require :sb-posix)
 (sb-posix:setenv "CC" "gcc" 1)
 
 ;;===============================================================================
