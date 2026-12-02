@@ -4,6 +4,10 @@
 # starts river, so these variables reach river and every client it launches.
 # Changes take effect at the next login.
 
-# Map the Keychron's F13 key to Hyper. The fade:f13_hyper option is defined in
-# ~/.config/xkb/symbols/fade, which libxkbcommon finds under $XDG_CONFIG_HOME/xkb.
-export XKB_DEFAULT_OPTIONS="fade:f13_hyper"
+# fade:hyper maps the Keychron's F13 and F19 (either Launcher profile) to
+# Hyper_L on Mod3. fade:bracket_swap swaps the brackets on the host, for a
+# profile that leaves them stock. Both options are defined in
+# ~/.config/xkb/symbols/fade, which libxkbcommon finds under
+# $XDG_CONFIG_HOME/xkb. Drop fade:bracket_swap with modified_swapped.json,
+# which swaps the brackets in firmware.
+export XKB_DEFAULT_OPTIONS="fade:hyper,fade:bracket_swap"

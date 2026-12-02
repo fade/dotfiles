@@ -1,11 +1,52 @@
-// Hyper on F13, on Mod3.
+// Hyper on F13 and F19, on Mod3, and the bracket swap.
 //
-// The Keychron K10 HE sends F13 from its left Win key. Mapping F13 to
-// Hyper_L makes that key a modifier of its own, where the keyboard's
-// built-in Hyper sends Control, Shift, Alt and Super together.
+// The Keychron K10 HE's Hyper key, between left Ctrl and left Alt, sends F13
+// or F19 depending on the Launcher profile. Mapping either to Hyper_L makes
+// that key a modifier of its own, where the keyboard's built-in Hyper sends
+// Control, Shift, Alt and Super together.
+//
+// hyper         F13 and F19 become Hyper_L on Mod3.
+// f13_hyper     Alias of hyper, for a session that still names it.
+// bracket_swap  [ and ] on Shift+9 and Shift+0, ( ) with { } on the bracket
+//               keys. For a profile that leaves the brackets stock;
+//               modified_swapped.json already swaps them in firmware, so do
+//               not combine the two.
+// laptop        The Dell built-in keyboard's per-device layout. Kept identical
+//               to river/laptop-keyboard/laptop.xkb in system_scripts so that
+//               its installer finds the section present.
 partial modifier_keys
-xkb_symbols "f13_hyper" {
+xkb_symbols "hyper" {
     include "hyper(mod3)"
     key <FK13> { [ Hyper_L ] };
-    modifier_map Mod3 { <FK13> };
+    key <FK19> { [ Hyper_L ] };
+    modifier_map Mod3 { <FK13>, <FK19> };
+};
+
+partial modifier_keys
+xkb_symbols "f13_hyper" {
+    include "fade(hyper)"
+};
+
+partial alphanumeric_keys
+xkb_symbols "bracket_swap" {
+    replace key <AE09> { [ 9, bracketleft ] };
+    replace key <AE10> { [ 0, bracketright ] };
+    replace key <AD11> { [ parenleft,  braceleft ] };
+    replace key <AD12> { [ parenright, braceright ] };
+};
+
+// Dell built-in keyboard. Apply this only to the internal keyboard.
+partial alphanumeric_keys modifier_keys
+xkb_symbols "laptop" {
+    replace key <CAPS> { [ Control_L ] };
+    replace key <RCTL> { [ Super_R ] };
+    replace key <LWIN> { [ Hyper_L ] };
+    modifier_map Control { <CAPS> };
+    modifier_map Mod4    { <RCTL> };
+    modifier_map Mod3    { <LWIN> };
+
+    replace key <AE09> { [ 9, bracketleft ] };
+    replace key <AE10> { [ 0, bracketright ] };
+    replace key <AD11> { [ parenleft,  braceleft ] };
+    replace key <AD12> { [ parenright, braceright ] };
 };

@@ -4,4 +4,7 @@
 ! include %S/evdev
 
 ! option              = symbols
+  fade:hyper          = +fade(hyper)
   fade:f13_hyper      = +fade(f13_hyper)
+  fade:bracket_swap   = +fade(bracket_swap)
+  fade:laptop         = +fade(laptop)
