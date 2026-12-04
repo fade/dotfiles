@@ -58,20 +58,20 @@ case "$os" in
     linux)  if is_managed .stumpwm.d; then pass ".stumpwm.d is managed on $os"; else fail ".stumpwm.d is managed on $os"; fi ;;
 esac
 
-# The pacmanfile lists are ghost's package set: managed on a host named ghost,
-# ignored on any other.
-for host in ghost not-ghost; do
-    if ! listed="$(czx --override-data "{\"chezmoi\":{\"hostname\":\"$host\"}}" \
-                       managed --path-style=relative </dev/null 2>&1)"; then
-        fail "the source renders with host name $host" "$listed"
+# The pacmanfile lists are ghost's package set: managed only on an Arch-family
+# host named ghost. Each case is host name, os-release id, and the expected state.
+for spec in ghost:cachyos:managed ghost:debian:ignored not-ghost:cachyos:ignored; do
+    IFS=: read -r host osid want <<< "$spec"
+    data="{\"chezmoi\":{\"hostname\":\"$host\",\"osRelease\":{\"id\":\"$osid\"}}}"
+    if ! listed="$(czx --override-data "$data" managed --path-style=relative </dev/null 2>&1)"; then
+        fail "the source renders for host $host on $osid" "$listed"
         continue
     fi
     if grep -qxE -- '\.config/pacmanfile(/.*)?' <<< "$listed"; then got=managed; else got=ignored; fi
-    if [ "$host" = ghost ]; then want=managed; else want=ignored; fi
     if [ "$got" = "$want" ]; then
-        pass ".config/pacmanfile is $want for host $host on $os"
+        pass ".config/pacmanfile is $want for host $host on $osid"
     else
-        fail ".config/pacmanfile is $want for host $host on $os" "got: $got"
+        fail ".config/pacmanfile is $want for host $host on $osid" "got: $got"
     fi
 done
 

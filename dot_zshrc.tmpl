@@ -1,5 +1,4 @@
-{{- $osid := dig "osRelease" "id" "" .chezmoi -}}
-{{- $archFamily := or (eq $osid "arch") (eq $osid "cachyos") (eq $osid "manjaro") (eq $osid "endeavouros") (eq $osid "arcolinux") -}}
+{{- $archFamily := eq (includeTemplate "arch-family" .) "true" -}}
 #!/usr/bin/env zsh # -*- mode: Shell; -*-
 
 {{ if eq .chezmoi.os "darwin" -}}

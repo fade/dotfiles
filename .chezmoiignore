@@ -1,5 +1,7 @@
-{{/* The pacmanfile lists are ghost's own package set; no other host gets them. */}}
-{{ if ne .chezmoi.hostname "ghost" }}
+{{/* The pacmanfile lists are ghost's own package set, and pacmanfile works only on
+   Arch-family systems. */ -}}
+{{- $archFamily := eq (includeTemplate "arch-family" .) "true" -}}
+{{ if not (and $archFamily (eq .chezmoi.hostname "ghost")) }}
 .config/pacmanfile
 .config/pacmanfile/**
 {{ end }}

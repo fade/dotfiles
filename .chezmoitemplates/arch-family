@@ -1,0 +1,3 @@
+{{- /* Prints true on an Arch-family system, false elsewhere. osRelease is absent off Linux, so it is read with a default. */ -}}
+{{- $osid := dig "osRelease" "id" "" .chezmoi -}}
+{{- or (eq $osid "arch") (eq $osid "cachyos") (eq $osid "manjaro") (eq $osid "endeavouros") (eq $osid "arcolinux") -}}
