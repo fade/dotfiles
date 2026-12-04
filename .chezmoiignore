@@ -1,7 +1,5 @@
-{{/* osRelease is absent off Linux, so it is read with a default. */ -}}
-{{- $osid := dig "osRelease" "id" "" .chezmoi -}}
-{{- $archFamily := or (eq $osid "arch") (eq $osid "cachyos") (eq $osid "manjaro") (eq $osid "endeavouros") (eq $osid "arcolinux") -}}
-{{ if not $archFamily }}
+{{/* The pacmanfile lists are ghost's own package set; no other host gets them. */}}
+{{ if ne .chezmoi.hostname "ghost" }}
 .config/pacmanfile
 .config/pacmanfile/**
 {{ end }}

@@ -58,6 +58,23 @@ case "$os" in
     linux)  if is_managed .stumpwm.d; then pass ".stumpwm.d is managed on $os"; else fail ".stumpwm.d is managed on $os"; fi ;;
 esac
 
+# The pacmanfile lists are ghost's package set: managed on a host named ghost,
+# ignored on any other.
+for host in ghost not-ghost; do
+    if ! listed="$(czx --override-data "{\"chezmoi\":{\"hostname\":\"$host\"}}" \
+                       managed --path-style=relative </dev/null 2>&1)"; then
+        fail "the source renders with host name $host" "$listed"
+        continue
+    fi
+    if grep -qxE -- '\.config/pacmanfile(/.*)?' <<< "$listed"; then got=managed; else got=ignored; fi
+    if [ "$host" = ghost ]; then want=managed; else want=ignored; fi
+    if [ "$got" = "$want" ]; then
+        pass ".config/pacmanfile is $want for host $host on $os"
+    else
+        fail ".config/pacmanfile is $want for host $host on $os" "got: $got"
+    fi
+done
+
 if [ "$os" = linux ]; then
     if is_managed Library; then fail "Library is ignored on linux"; else pass "Library is ignored on linux"; fi
     prf="$(czx execute-template < "$src/dot_unison/ghost.prf.tmpl")"
