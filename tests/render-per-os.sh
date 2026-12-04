@@ -42,7 +42,7 @@ fi
 # is_managed PATH: PATH or anything below it is in the managed list.
 is_managed() { grep -qxE -- "$1(/.*)?" <<< "$managed"; }
 
-linux_only=(.config/systemd .config/xkb .config/foot .config/rhizome
+linux_only=(.config/systemd .config/xkb .config/foot .config/rhizome .config/swaylock
             .config/fontconfig)
 for p in "${linux_only[@]}"; do
     case "$os" in

@@ -20,6 +20,7 @@
 .config/xkb
 .config/foot
 .config/rhizome
+.config/swaylock
 .config/fontconfig
 .stumpwm.d
 {{ end }}
